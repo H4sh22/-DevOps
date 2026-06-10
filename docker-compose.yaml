@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: effective_backend
+    networks:
+      - effective_net
+    restart: unless-stopped
+    env_file:
+      - .env
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: effective_nginx
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - effective_net
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  effective_net:
+    driver: bridge
